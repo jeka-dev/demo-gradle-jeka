@@ -6,7 +6,6 @@ import com.google.zxing.WriterException;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 
-import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
 import java.util.Map;
@@ -16,11 +15,11 @@ import java.util.Map;
  */
 public class QrCode {
 
-    // Black on white whatever the colors of the terminal: most scanners don't read inverted codes
-    private static final String BLACK_ON_WHITE = "\u001B[38;5;16;48;5;231m";
-    private static final String RESET = "\u001B[0m";
-
     private static final int MARGIN = 4;  // in cells, as the standard asks
+
+    // White on black, whatever the colors of the terminal: the white cells are the ones drawn
+    private static final String WHITE_ON_BLACK = "\u001B[38;5;231;48;5;16m";
+    private static final String RESET = "\u001B[0m";
 
     public static void main(String[] args) {
         String text = String.join(" ", args);
@@ -28,10 +27,13 @@ public class QrCode {
             System.err.println("Usage: qrcode <text or URL>");
             System.exit(1);
         }
-        PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
         try {
-            render(encode(text)).lines().forEach(line -> out.println(BLACK_ON_WHITE + line + RESET));
-            out.println(text);
+            BitMatrix matrix = encode(text);
+            boolean blocks = System.out.charset().newEncoder().canEncode("█▀▄");
+            String code = blocks ? render(matrix) : renderAscii(matrix);
+            boolean colors = supportsColors();
+            code.lines().forEach(line -> System.out.println(colors ? WHITE_ON_BLACK + line + RESET : line));
+            System.out.println(text);
         } catch (WriterException e) {
             System.err.println("This text can't be encoded: " + e.getMessage());
             System.exit(1);
@@ -48,18 +50,37 @@ public class QrCode {
     }
 
     /**
-     * A character is twice as high as wide: each one draws two cells, one above the other.
+     * Draws the white cells. A character is twice as high as wide: each one holds two cells, one above the other.
      */
     static String render(BitMatrix matrix) {
         StringBuilder result = new StringBuilder();
         for (int y = 0; y < matrix.getHeight(); y += 2) {
             for (int x = 0; x < matrix.getWidth(); x++) {
-                boolean top = matrix.get(x, y);
-                boolean bottom = y + 1 < matrix.getHeight() && matrix.get(x, y + 1);
+                boolean top = !matrix.get(x, y);
+                boolean bottom = y + 1 < matrix.getHeight() && !matrix.get(x, y + 1);
                 result.append(top && bottom ? '█' : top ? '▀' : bottom ? '▄' : ' ');
             }
             result.append('\n');
         }
         return result.toString();
+    }
+
+    /**
+     * The same for a terminal that can't display blocks: two characters per cell.
+     */
+    static String renderAscii(BitMatrix matrix) {
+        StringBuilder result = new StringBuilder();
+        for (int y = 0; y < matrix.getHeight(); y++) {
+            for (int x = 0; x < matrix.getWidth(); x++) {
+                result.append(matrix.get(x, y) ? "  " : "##");
+            }
+            result.append('\n');
+        }
+        return result.toString();
+    }
+
+    // The old console of Windows prints color codes as text. Windows Terminal, which sets WT_SESSION, doesn't.
+    private static boolean supportsColors() {
+        return !System.getProperty("os.name").startsWith("Windows") || System.getenv("WT_SESSION") != null;
     }
 }

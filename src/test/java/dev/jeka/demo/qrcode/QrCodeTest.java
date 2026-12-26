@@ -34,8 +34,8 @@ class QrCodeTest {
             for (int x = 0; x < width; x++) {
                 int cellY = y / SCALE;
                 char c = lines.get(cellY / 2).charAt(x / SCALE);
-                boolean black = c == '█' || c == (cellY % 2 == 0 ? '▀' : '▄');
-                pixels[y * width + x] = black ? 0x000000 : 0xFFFFFF;
+                boolean white = c == '█' || c == (cellY % 2 == 0 ? '▀' : '▄');
+                pixels[y * width + x] = white ? 0xFFFFFF : 0x000000;
             }
         }
         BinaryBitmap image = new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(width, height, pixels)));

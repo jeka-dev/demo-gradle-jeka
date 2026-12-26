@@ -27,3 +27,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: ./jeka -p https://jeka.dev
+
+  jeka-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .\jeka.ps1 -p https://jeka.dev

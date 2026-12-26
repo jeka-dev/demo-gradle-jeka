@@ -1,0 +1,6 @@
+.gradle/
+build/
+.jeka-work/
+jeka-output/
+.idea/
+*.iml

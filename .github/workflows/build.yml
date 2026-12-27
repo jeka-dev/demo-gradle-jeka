@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+# As long as jeka.properties sets no JeKa version
+env:
+  JEKA_VERSION: 0.12.4
+
 permissions:
   contents: read
 

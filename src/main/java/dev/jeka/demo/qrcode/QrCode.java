@@ -29,9 +29,10 @@ public class QrCode {
         }
         try {
             BitMatrix matrix = encode(text);
-            boolean blocks = System.out.charset().newEncoder().canEncode("█▀▄");
+            // On Windows, a native executable writes in UTF-8 whatever the encoding of the console: only ASCII is safe
+            boolean blocks = !(isWindows() && isNativeExecutable()) && System.out.charset().newEncoder().canEncode("█▀▄");
             String code = blocks ? render(matrix) : renderAscii(matrix);
-            boolean colors = supportsColors();
+            boolean colors = !isWindows();  // some of its consoles print color codes as text
             code.lines().forEach(line -> System.out.println(colors ? WHITE_ON_BLACK + line + RESET : line));
             System.out.println(text);
         } catch (WriterException e) {
@@ -79,8 +80,11 @@ public class QrCode {
         return result.toString();
     }
 
-    // The old console of Windows prints color codes as text. Windows Terminal, which sets WT_SESSION, doesn't.
-    private static boolean supportsColors() {
-        return !System.getProperty("os.name").startsWith("Windows") || System.getenv("WT_SESSION") != null;
+    private static boolean isWindows() {
+        return System.getProperty("os.name").startsWith("Windows");
+    }
+
+    private static boolean isNativeExecutable() {
+        return "runtime".equals(System.getProperty("org.graalvm.nativeimage.imagecode"));
     }
 }

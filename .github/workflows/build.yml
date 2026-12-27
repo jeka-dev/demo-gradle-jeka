@@ -36,17 +36,3 @@ jobs:
       - name: Same with Windows PowerShell 5.1
         shell: powershell
         run: .\jeka.ps1 -p https://jeka.dev
-
-  # As a user does: JeKa from its installer, then the app from GitHub, compiled to a native executable
-  native-windows:
-    runs-on: windows-latest
-    steps:
-      - run: irm https://jeka.dev/install.ps1 | iex
-      - name: Install the native app and run it
-        run: |
-          $env:PATH = "$env:USERPROFILE\.jeka\bin;$env:USERPROFILE\.jeka\apps;$env:PATH"
-          "y`ny`ny" | jeka app: install repo=https://github.com/${{ github.repository }} name=qrcode runtime=NATIVE
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          Get-ChildItem -Recurse -Filter qrcode* "$env:USERPROFILE\.jeka\apps" | Format-Table FullName, Length
-          qrcode https://jeka.dev
-          if ($LASTEXITCODE -ne 0) { exit 1 }

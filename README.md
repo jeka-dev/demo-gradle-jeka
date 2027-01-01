@@ -47,7 +47,7 @@ a JAR that exists: delete `jeka-output` after a change.
 2. Add this [jeka.properties](jeka.properties) next to it:
 
    ```properties
-   jeka.version=0.12.4
+   jeka.version=0.12.5
    jeka.java.version=21
 
    jeka.classpath=dev.jeka:gradle-plugin

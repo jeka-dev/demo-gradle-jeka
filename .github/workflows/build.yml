@@ -27,13 +27,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - run: ./jeka -Djeka.version=0.12.4 -p https://jeka.dev
+      - run: ./jeka -Djeka.version=0.12.5 -p https://jeka.dev
 
   jeka-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: .\jeka.ps1 '-Djeka.version=0.12.4' -p https://jeka.dev
+      - run: .\jeka.ps1 '-Djeka.version=0.12.5' -p https://jeka.dev
       - name: Same with Windows PowerShell 5.1
         shell: powershell
-        run: .\jeka.ps1 '-Djeka.version=0.12.4' -p https://jeka.dev
+        run: .\jeka.ps1 '-Djeka.version=0.12.5' -p https://jeka.dev
